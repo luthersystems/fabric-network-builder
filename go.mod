@@ -2,7 +2,7 @@ module github.com/luthersystems/fabric-network-builder
 
 go 1.27.3
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/Knetic/govaluate v3.0.0+incompatible
