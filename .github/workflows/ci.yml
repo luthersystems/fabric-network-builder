@@ -144,7 +144,7 @@ jobs:
     env:
       K3D_VERSION: v5.9.0
       K3D_SHA256: 06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0
-      MARS_REF: 6f461ab6dae377a92e38dad150f316a26d91b262
+      MARS_REF: 3aee4721bfac8fe8d26f1a47676d6209d552f51a
       # A fixed mars image, so a new mars latest cannot break this job with
       # no change here. The roles, plays and local settings come from
       # MARS_REF; the image brings Ansible, kubectl and helm.
