@@ -169,6 +169,17 @@ Set `FNB_PUBLISH_ADDR` to publish on another address, for example
 The first `up` of a running network with this release recreates its
 containers once, because their ports change.
 
+## The same network on Kubernetes (k3d)
+
+`up` runs the network in Docker Compose, which is quick but not how a
+deployed network runs. To run it with the mars Kubernetes roles that make
+our deployed networks, on a local k3d (k3s in Docker) cluster, use mars's
+`local/k3d/k3d.sh up` (luthersystems/mars `docs/local-k3d.md`). It makes the
+crypto material and the channel genesis block with this image's
+`ansible-vars --generate-from`, from the same `env.yaml` the roles read, so
+the material always fits the network the roles make. luthersystems/sandbox's
+`make k3d-up` runs the sandbox services on it.
+
 ## Chaincode as a Service (CCaaS)
 
 `generatecc --ccaas` packages each chaincode variant as a CCaaS stub and emits
