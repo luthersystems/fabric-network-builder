@@ -70,6 +70,10 @@ was made, because the builder keeps existing material (run `down` first).
 - `MARS_IMAGE` picks the mars image (default `luthersystems/mars:latest`) and
   `FNB_IMAGE` the builder image (default
   `luthersystems/fabric-network-builder:latest`, which `make k3d-up` builds).
+  The plays ship in the mars image from v0.153.0. Until that release, set
+  `MARS_DEV_ROOT` (below); `up` stops before it makes a cluster when the
+  image has no plays. Docker does not pull `latest` again by itself, so run
+  `docker pull luthersystems/mars:latest` after a mars release.
 - `MARS_DEV_ROOT=<mars checkout>` mounts that checkout's `ansible-roles`,
   `ansible-plugins` and `local/k3d` over the image's, to test a mars change on
   a local network. mars's CI runs this script that way.

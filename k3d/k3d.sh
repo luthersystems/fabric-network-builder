@@ -144,7 +144,9 @@ cmd_crypto() {
     need docker
     # New material for a running network would replace its CAs and keys,
     # and its nodes would then reject each other.
-    # ($WORK/cluster-made marks a cluster that this work directory made.)
+    # ($WORK/cluster-made marks a cluster that this work directory made and
+    # that has no material yet; it goes once the material exists, so it
+    # cannot let new material in later.)
     if cluster_exists && [ ! -d "$WORK/network/crypto-config" ] && [ ! -f "$WORK/cluster-made" ]; then
         die "cluster $CLUSTER exists, but $WORK has no crypto material for it; run $0 down first"
     fi
@@ -162,6 +164,7 @@ cmd_crypto() {
         -v "$ENV_FILE:/env.yaml:ro" -w /network \
         "$FNB_IMAGE" ansible-vars --generate-from /env.yaml -o /vars/fabric-vars.yaml
     network_size >"$WORK/network-size"
+    rm -f "$WORK/cluster-made"
 }
 
 # local_settings: mars's local.yaml (the values that make its roles run on
@@ -170,6 +173,7 @@ cmd_crypto() {
 # brings its own. The project's group_vars files that sort after
 # "generated" override them.
 local_settings() {
+    mkdir -p "$WORK/vars"
     if [ -n "$MARS_DEV_ROOT" ]; then
         cp "$MARS_DEV_ROOT/local/k3d/local.yaml" "$WORK/vars/mars-local.yaml"
     else
@@ -284,6 +288,9 @@ cmd_down() {
 
 case "${1:-}" in
 up)
+    # Before the cluster, so an image without the plays fails at once
+    # instead of after it made a cluster.
+    local_settings
     cmd_cluster
     cmd_crypto
     cmd_playbook "$PLAYS/fabric.yaml"
