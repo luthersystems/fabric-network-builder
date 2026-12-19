@@ -48,7 +48,7 @@
 #                     the cluster's Docker network, so not a proxy on the
 #                     host's 127.0.0.1
 #   K3D_WORK          work directory (default k3d/.work)
-#   MARS_IMAGE        default luthersystems/mars:latest (v0.153.0 or later)
+#   MARS_IMAGE        default luthersystems/mars:latest (v0.154.0 or later)
 #   K3D_PROJECT       the mars project the plays run in: its
 #                     inventories/k3d is the inventory, and `playbook F`
 #                     names a file under it (default this directory). An
@@ -189,7 +189,7 @@ local_settings() {
     else
         docker run --rm --entrypoint cat "$MARS_IMAGE" /opt/mars/local/k3d/local.yaml \
             >"$WORK/vars/mars-local.yaml" ||
-            die "$MARS_IMAGE has no /opt/mars/local/k3d/local.yaml: it needs mars v0.153.0 or later"
+            die "$MARS_IMAGE has no /opt/mars/local/k3d/local.yaml: it needs mars v0.154.0 or later"
     fi
 }
 

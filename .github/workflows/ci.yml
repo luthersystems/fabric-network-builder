@@ -132,7 +132,7 @@ jobs:
 
   # The network on a local k3d cluster (k3d/README.md): this commit's builder
   # makes the crypto material, and mars's roles deploy the network as on EKS.
-  # mars's plays for it ship in the mars image from v0.153.0. Until that
+  # mars's plays for it ship in the mars image from v0.154.0. Until that
   # release, the job checks out mars at MARS_REF (luthersystems/mars#394) and
   # mounts it with MARS_DEV_ROOT; then MARS_IMAGE takes the release instead.
   k3d:
