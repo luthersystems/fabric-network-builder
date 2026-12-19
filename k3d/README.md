@@ -81,6 +81,12 @@ was made, because the builder keeps existing material (run `down` first).
   the `shiroclient_cli` and `shiro_phylum_init` roles. With no license the
   shiroclient runs in substrate's demo mode, as the sandbox compose network
   does without one: the network stops after 1,500 blocks or 7 days.
+- `k3d.sh monitoring` installs Prometheus (mars's `prometheus` role, with
+  no remote write) and Grafana 12 with mars's dashboards, by mars's
+  `monitoring.yaml`. Open Grafana with
+  `k3d.sh kubectl -n grafana port-forward svc/grafana 3000:80`
+  (admin/admin). Behind an HTTPS proxy, set `K3D_HTTPS_PROXY` (and
+  `K3D_CA_BUNDLE`) so the play can fetch the charts.
 - `k3d.sh playbook FILE [FLAGS]` runs a playbook under `K3D_PROJECT` with the
   same inventory, cluster and crypto material, for example an upgrade test.
   FLAGS are mars's `ansible-playbook` flags (`-v`, `--check`). mars takes no

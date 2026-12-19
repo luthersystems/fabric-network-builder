@@ -25,6 +25,9 @@
 #               ARGS are mars ansible-playbook flags (-v, --check)
 #   phylum ZIP [VERSION]  install phylum ZIP and put it in service (mars's phylum.yaml;
 #               VERSION defaults to local-<time>)
+#   monitoring  run mars's monitoring.yaml: Prometheus (mars's prometheus
+#               role) and Grafana with mars's dashboards. See them with
+#               `k3d.sh kubectl -n grafana port-forward svc/grafana 3000:80`
 #   check       check the network that up made: every peer is on the
 #               channel at the orderers' height, with the chaincode committed
 #   kubectl [ARGS]      kubectl against the cluster
@@ -36,8 +39,14 @@
 #   K3D_CREATE_ARGS   more `k3d cluster create` arguments
 #   K3D_NESTED        true: settings for a cluster inside a container
 #                     (cgroup v1 host, no lowering of oom_score_adj)
-#   K3D_CA_BUNDLE     a CA bundle the node trusts in place of its own, for
-#                     an HTTPS proxy that re-signs registry traffic
+#   K3D_CA_BUNDLE     a CA bundle the node and the mars container trust in
+#                     place of their own, for an HTTPS proxy that re-signs
+#                     traffic
+#   K3D_HTTPS_PROXY   an HTTPS proxy for the monitoring command's mars
+#                     container, which fetches the prometheus and grafana
+#                     charts from their repositories. The container runs on
+#                     the cluster's Docker network, so not a proxy on the
+#                     host's 127.0.0.1
 #   K3D_WORK          work directory (default k3d/.work)
 #   MARS_IMAGE        default luthersystems/mars:latest (v0.153.0 or later)
 #   K3D_PROJECT       the mars project the plays run in: its
@@ -45,8 +54,9 @@
 #                     names a file under it (default this directory). An
 #                     app repository sets it to run its own plays on the
 #                     network, as sandbox's make k3d-up does
-#   MARS_DEV_ROOT     a mars checkout: its ansible-roles, ansible-plugins and
-#                     local/k3d replace the image's, to test a mars change
+#   MARS_DEV_ROOT     a mars checkout: its ansible-roles, ansible-plugins,
+#                     local/k3d and grafana-dashboards replace the image's,
+#                     to test a mars change
 #                     (default empty: the image's)
 #   FNB_IMAGE         default luthersystems/fabric-network-builder:latest
 # Needs: docker, k3d; kubectl for the kubectl command (check uses the k3s
@@ -195,14 +205,29 @@ mars_run() {
     if [ -n "$MARS_DEV_ROOT" ]; then
         dev=(-v "$MARS_DEV_ROOT/ansible-roles:/opt/ansible/roles:ro"
             -v "$MARS_DEV_ROOT/ansible-plugins:/opt/ansible/plugins:ro"
-            -v "$MARS_DEV_ROOT/local/k3d:/mars-k3d:ro")
+            -v "$MARS_DEV_ROOT/local/k3d:/mars-k3d:ro"
+            -v "$MARS_DEV_ROOT/grafana-dashboards:/opt/grafana-dashboards:ro")
+    fi
+    local net=()
+    if [ -n "${K3D_HTTPS_PROXY:-}" ] && [ "${MARS_RUN_PROXY:-}" = true ]; then
+        # Only for the plays that need the Internet (monitoring, which runs
+        # helm alone): the Python Kubernetes client of the k8s modules sends
+        # API calls to a proxy in the environment even when NO_PROXY names
+        # the cluster, and they then fail. helm keeps the cluster's names
+        # direct through NO_PROXY.
+        net+=(-e "HTTPS_PROXY=$K3D_HTTPS_PROXY" -e "https_proxy=$K3D_HTTPS_PROXY"
+            -e "NO_PROXY=k3d-$CLUSTER-serverlb,localhost,127.0.0.1,.svc,.cluster.local"
+            -e "no_proxy=k3d-$CLUSTER-serverlb,localhost,127.0.0.1,.svc,.cluster.local")
+    fi
+    if [ -n "${K3D_CA_BUNDLE:-}" ]; then
+        net+=(-v "$K3D_CA_BUNDLE:/etc/ssl/certs/ca-certificates.crt:ro")
     fi
     local tty=-i
     [ -t 0 ] && [ -t 1 ] && tty=-it
     docker run --rm "$tty" \
         --user "$(id -u):$(id -g)" \
         --network "$NET" \
-        ${dev[@]+"${dev[@]}"} \
+        ${dev[@]+"${dev[@]}"} ${net[@]+"${net[@]}"} \
         -v "$PROJECT:/marsproject:ro" \
         -v "$WORK:/work" \
         -v "$WORK/vars:/marsproject/inventories/k3d/group_vars/all/generated:ro" \
@@ -315,6 +340,7 @@ phylum)
     export K3D_PHYLUM_VERSION
     cmd_playbook "$PLAYS/phylum.yaml"
     ;;
+monitoring) MARS_RUN_PROXY=true cmd_playbook "$PLAYS/monitoring.yaml" ;;
 check) cmd_check ;;
 kubectl)
     shift
