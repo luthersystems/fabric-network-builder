@@ -1,0 +1,10 @@
+# containerd drop-in for a k3d node inside a container that may not lower
+# oom_score_adj (a Firecracker or gVisor sandbox, some CI containers). The
+# CRI plugin gives each pod sandbox oom_score_adj -998, and runc then fails
+# with "failed to update /proc/self/oom_score_adj: Permission denied", so no
+# pod starts. restrict_oom_score_adj clamps the value to containerd's own,
+# which only drops the kernel's preference to keep pods over other
+# processes. k3d.sh mounts it with K3D_NESTED=true.
+version = 3
+[plugins.'io.containerd.cri.v1.runtime']
+  restrict_oom_score_adj = true

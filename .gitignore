@@ -7,3 +7,6 @@ crypto-config/
 channel-artifacts/*.tx
 channel-artifacts/*.block
 
+
+# The k3d network's work directory: private keys and a kubeconfig.
+/k3d/.work/
