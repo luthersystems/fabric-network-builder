@@ -105,6 +105,28 @@ Since [#35](https://github.com/luthersystems/fabric-network-builder/issues/35),
 builder generated: it reads the topology from that network's
 `scripts/variables.sh` and starts the `cli` service its compose file has.
 
+### Private data collections
+
+A network has two private data collections, with every org as a member of each:
+
+| Collection | What it holds |
+|---|---|
+| `private` | The phylum's private data. |
+| `connectorhub` | The connector requests of substrate. A phylum that sends connector requests, flows included, needs it from the substrate release with luthersystems/substrate#1298 on. |
+
+They are separate because the reply to a request purges the request. A purge
+next to a plain delete in one collection makes a peer that was down lose data of
+that collection for good (luthersystems/substrate#1288).
+
+An `nchoose2` network has only its org-pair collections. It has no `private`
+collection, so it could not send connector requests before either. Add both
+collections to its `collections.json` if you need them.
+
+**A network that you generated before.** `generate` does not run again on it. Add
+`connectorhub` to its `collections.json`: copy the entry of `private` and change
+the name. The next `install` commits the new definition. Do this before you
+install a substrate that needs it.
+
 ### Fabric release
 
 To run the network on another Fabric release than the default of the image,
