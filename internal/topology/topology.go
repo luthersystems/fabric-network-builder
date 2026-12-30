@@ -213,7 +213,16 @@ func (n *Network) computePolicies() error {
 		}
 	default:
 		n.EndorsementPolicy = fmt.Sprintf("OR(%s)", members(1))
-		n.Collections = []Collection{collection("private", fmt.Sprintf("OR(%s)", members(1)))}
+		all := fmt.Sprintf("OR(%s)", members(1))
+		n.Collections = []Collection{
+			// The phylum's data.
+			collection("private", all),
+			// Substrate's connector requests. They have a collection of their
+			// own because the reply to a request purges the request, and a
+			// purge next to a plain delete makes a peer that was down lose the
+			// collection's data (luthersystems/substrate#1288).
+			collection("connectorhub", all),
+		}
 	}
 	return nil
 }

@@ -7,5 +7,14 @@
         "blockToLive": 0,
         "memberOnlyRead": false,
         "memberOnlyWrite": false
+    },
+    {
+        "name": "connectorhub",
+        "policy": "OR('Org1MSP.member', 'Org2MSP.member', 'Org3MSP.member')",
+        "requiredPeerCount": 1,
+        "maxPeerCount": 2,
+        "blockToLive": 0,
+        "memberOnlyRead": false,
+        "memberOnlyWrite": false
     }
 ]
