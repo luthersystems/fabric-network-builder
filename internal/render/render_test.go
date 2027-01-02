@@ -23,6 +23,8 @@ import (
 // docker-compose-cli.yaml, and writes fabric-network.json, the topology that
 // scripts/variables.sh held. And collections.json has the collection
 // connectorhub next to private (luthersystems/substrate#1288).
+// And the client profiles refresh the peer lists every 10 s, because one bad
+// list sends nearly all work to one peer until the next refresh.
 func goldenOptions(t *testing.T) map[string]topology.Options {
 	t.Helper()
 	opts := func(f func(*topology.Options)) topology.Options {

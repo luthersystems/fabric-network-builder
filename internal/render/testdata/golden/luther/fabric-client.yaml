@@ -32,8 +32,13 @@ client:
       eventServiceIdle: 2m
       channelConfig: 2m
       channelMembership: 2m
-      discovery: 2m
-      selection: 2m
+      # These two lists hold the height of each peer. The client prefers the
+      # peers with the newest heights. Peers tell each other their height only
+      # every few seconds, so a list can show one peer as the only one that is
+      # up to date. The client then sends that peer nearly all its work until
+      # the next refresh.
+      discovery: 10s
+      selection: 10s
 channels:
   luther:
     peers:
